@@ -9,51 +9,33 @@ use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Halaman Guest / Authentication
-|--------------------------------------------------------------------------
-*/
-
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'create'])
-        ->name('login');
-
-    Route::post('/login', [LoginController::class, 'store'])
-        ->name('login.store');
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Halaman yang Membutuhkan Authentication
-|--------------------------------------------------------------------------
-*/
-
 Route::middleware('auth')->group(function () {
-
-    Route::post('/logout', [LoginController::class, 'destroy'])
-        ->name('logout');
-
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::redirect('/', '/dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard');
+    Route::middleware('role:admin,registration')->group(function () {
+        Route::resource('pasien', PatientController::class);
+        Route::resource('pendaftaran', RegistrationController::class)
+            ->parameters(['pendaftaran' => 'pendaftaran'])
+            ->except(['show']);
+    });
 
-    Route::resource('pasien', PatientController::class);
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('dokter', DoctorController::class)
+            ->parameters(['dokter' => 'dokter'])
+            ->only(['index', 'create', 'store', 'edit', 'update']);
 
-    Route::resource('dokter', DoctorController::class)
-        ->parameters(['dokter' => 'dokter'])
-        ->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::resource('poli', PoliController::class);
+    });
 
-    Route::resource('poli', PoliController::class);
-
-    Route::resource('pendaftaran', RegistrationController::class)
-        ->parameters(['pendaftaran' => 'pendaftaran'])
-        ->except(['show']);
-
-    Route::get('/jadwal', [ScheduleController::class, 'index'])
-        ->name('jadwal.index');
-
-    Route::get('/jadwal/{hari}', [ScheduleController::class, 'show'])
-        ->name('jadwal.show');
+    Route::middleware('role:admin,doctor')->group(function () {
+        Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
+        Route::get('/jadwal/{hari}', [ScheduleController::class, 'show'])->name('jadwal.show');
+    });
 });

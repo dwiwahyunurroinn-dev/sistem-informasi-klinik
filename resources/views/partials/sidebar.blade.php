@@ -13,25 +13,59 @@
     <div class="sidebar-wrapper">
         <nav class="mt-2" aria-label="Navigasi utama">
             <ul class="nav sidebar-menu flex-column">
-                @foreach ([
-                    ['route' => 'dashboard', 'match' => 'dashboard', 'icon' => 'bi-speedometer', 'label' => 'Dashboard'],
-                    ['route' => 'pasien.index', 'match' => 'pasien.*', 'icon' => 'bi-people', 'label' => 'Data Pasien'],
-                    ['route' => 'dokter.index', 'match' => 'dokter.*', 'icon' => 'bi-person-badge', 'label' => 'Data Dokter'],
-                    ['route' => 'poli.index', 'match' => 'poli.*', 'icon' => 'bi-hospital', 'label' => 'Data Poli'],
-                    ['route' => 'pendaftaran.index', 'match' => 'pendaftaran.*', 'icon' => 'bi-clipboard-check', 'label' => 'Pendaftaran'],
-                    ['route' => 'jadwal.index', 'match' => 'jadwal.*', 'icon' => 'bi-calendar-week', 'label' => 'Jadwal Dokter'],
-                ] as $menu)
+                <li class="nav-item">
+                    <a href="{{ route('dashboard') }}"
+                       class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-speedometer" aria-hidden="true"></i>
+                        <p>Dashboard</p>
+                    </a>
+                </li>
+
+                @if (in_array(auth()->user()->role, ['admin', 'registration']))
                     <li class="nav-item">
-                        <a
-                            href="{{ route($menu['route']) }}"
-                            class="nav-link {{ request()->routeIs($menu['match']) ? 'active' : '' }}"
-                            @if(request()->routeIs($menu['match'])) aria-current="page" @endif
-                        >
-                            <i class="nav-icon bi {{ $menu['icon'] }}" aria-hidden="true"></i>
-                            <p>{{ $menu['label'] }}</p>
+                        <a href="{{ route('pasien.index') }}"
+                           class="nav-link {{ request()->routeIs('pasien.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-people" aria-hidden="true"></i>
+                            <p>Data Pasien</p>
                         </a>
                     </li>
-                @endforeach
+
+                    <li class="nav-item">
+                        <a href="{{ route('pendaftaran.index') }}"
+                           class="nav-link {{ request()->routeIs('pendaftaran.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-clipboard-check" aria-hidden="true"></i>
+                            <p>Pendaftaran</p>
+                        </a>
+                    </li>
+                @endif
+
+                @if (auth()->user()->role === 'admin')
+                    <li class="nav-item">
+                        <a href="{{ route('dokter.index') }}"
+                           class="nav-link {{ request()->routeIs('dokter.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-person-badge" aria-hidden="true"></i>
+                            <p>Data Dokter</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{{ route('poli.index') }}"
+                           class="nav-link {{ request()->routeIs('poli.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-hospital" aria-hidden="true"></i>
+                            <p>Data Poli</p>
+                        </a>
+                    </li>
+                @endif
+
+                @if (in_array(auth()->user()->role, ['admin', 'doctor']))
+                    <li class="nav-item">
+                        <a href="{{ route('jadwal.index') }}"
+                           class="nav-link {{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-calendar-week" aria-hidden="true"></i>
+                            <p>Jadwal Dokter</p>
+                        </a>
+                    </li>
+                @endif
             </ul>
         </nav>
     </div>
