@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Membuat dua akun untuk kebutuhan praktikum.
-     */
     public function run(): void
     {
         User::updateOrCreate(
@@ -18,14 +15,25 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Admin Klinik',
                 'password' => Hash::make('password123'),
+                'role' => 'admin',
             ]
         );
 
         User::updateOrCreate(
-            ['email' => 'petugas@klinik.test'],
+            ['email' => 'pendaftaran@klinik.test'],
             [
-                'name' => 'Petugas Klinik',
+                'name' => 'Petugas Pendaftaran',
                 'password' => Hash::make('password123'),
+                'role' => 'registration',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'dokter@klinik.test'],
+            [
+                'name' => 'Dokter Demo',
+                'password' => Hash::make('password123'),
+                'role' => 'doctor',
             ]
         );
     }
