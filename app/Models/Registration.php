@@ -4,16 +4,31 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Registration extends Model
 {
-    /**
-     * Daftar status pendaftaran: nilai di database => label dan warna badge.
-     */
     public const STATUSES = [
-        'waiting' => ['label' => 'Menunggu', 'badge' => 'text-bg-warning'],
-        'done' => ['label' => 'Selesai', 'badge' => 'text-bg-success'],
-        'cancelled' => ['label' => 'Dibatalkan', 'badge' => 'text-bg-danger'],
+        'waiting' => [
+            'label' => 'Menunggu',
+            'badge' => 'text-bg-warning',
+        ],
+        'in_progress' => [
+            'label' => 'Sedang Diperiksa',
+            'badge' => 'text-bg-primary',
+        ],
+        'completed' => [
+            'label' => 'Selesai',
+            'badge' => 'text-bg-success',
+        ],
+        'done' => [
+            'label' => 'Selesai',
+            'badge' => 'text-bg-success',
+        ],
+        'cancelled' => [
+            'label' => 'Dibatalkan',
+            'badge' => 'text-bg-danger',
+        ],
     ];
 
     protected $fillable = [
@@ -49,5 +64,10 @@ class Registration extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class);
+    }
+
+    public function queue(): HasOne
+    {
+        return $this->hasOne(Queue::class);
     }
 }

@@ -21,6 +21,14 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin,registration')->group(function () {
         Route::resource('pasien', PatientController::class);
+        Route::patch('/pendaftaran/{pendaftaran}/mulai-pemeriksaan',
+            [RegistrationController::class, 'start']
+        )->name('pendaftaran.start');
+
+        Route::patch('/pendaftaran/{pendaftaran}/selesaikan-pemeriksaan',
+            [RegistrationController::class, 'complete']
+        )->name('pendaftaran.complete');
+
         Route::resource('pendaftaran', RegistrationController::class)
             ->parameters(['pendaftaran' => 'pendaftaran'])
             ->except(['show']);
