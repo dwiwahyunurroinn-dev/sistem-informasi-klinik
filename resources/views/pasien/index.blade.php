@@ -67,8 +67,10 @@
             <thead>
                 <tr>
                     <th>No.</th>
+                    <th>Foto</th>
                     <th>Nomor RM</th>
                     <th>Nama</th>
+                    <th>Foto</th>
                     <th>Jenis Kelamin</th>
                     <th>Tanggal Lahir</th>
                     <th>Alamat</th>
@@ -80,8 +82,29 @@
                 @forelse ($patients as $patient)
                     <tr>
                         <td>{{ $patients->firstItem() + $loop->index }}</td>
+                        <td>
+                            @if ($patient->photo)
+                                <img src="{{ asset('storage/' . $patient->photo) }}"
+                                     alt="Foto {{ $patient->name }}"
+                                     width="55"
+                                     height="55"
+                                     style="object-fit: cover; border-radius: 6px;">
+                            @else
+                                <span class="text-secondary">Belum ada foto</span>
+                            @endif
+                        </td>
                         <td>{{ $patient->medical_record_number }}</td>
                         <td>{{ $patient->name }}</td>
+                        <td>
+                            @if ($patient->photo)
+                                <img src="{{ asset('storage/' . $patient->photo) }}"
+                                     alt="Foto {{ $patient->name }}"
+                                     width="55" height="55"
+                                     style="object-fit: cover; border-radius: 6px;">
+                            @else
+                                <span class="text-secondary">Belum ada foto</span>
+                            @endif
+                        </td>
                         <td>
                             @if ($patient->gender === 'L')
                                 Laki-laki
@@ -112,7 +135,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center">
+                        <td colspan="9" class="text-center">
                             @if ($isFiltered)
                                 Tidak ada pasien yang cocok dengan pencarian atau filter.
                                 <a href="{{ route('pasien.index') }}">Reset filter</a>

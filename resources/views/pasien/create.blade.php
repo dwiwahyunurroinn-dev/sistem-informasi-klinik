@@ -5,7 +5,7 @@
 @section('content')
     <h1>Tambah Pasien</h1>
 
-    <form action="{{ route('pasien.store') }}" method="POST">
+    <form action="{{ route('pasien.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         @include('pasien._form')

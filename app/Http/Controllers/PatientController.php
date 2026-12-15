@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Patient;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Database\QueryException;
 
 class PatientController extends Controller
 {
@@ -31,9 +33,7 @@ class PatientController extends Controller
                         ->orWhere('medical_record_number', 'like', "%{$search}%");
                 });
             })
-            ->when($gender !== null, function ($query) use ($gender) {
-                $query->where('gender', $gender);
-            })
+            ->when($gender !== null, fn ($query) => $query->where('gender', $gender))
             ->orderBy($sort, $direction)
             ->orderBy('id')
             ->paginate(10)
@@ -42,13 +42,8 @@ class PatientController extends Controller
         $isFiltered = $search !== '' || $gender !== null;
 
         return view('pasien.index', compact(
-            'judul',
-            'patients',
-            'search',
-            'gender',
-            'sort',
-            'direction',
-            'isFiltered'
+            'judul', 'patients', 'search', 'gender',
+            'sort', 'direction', 'isFiltered'
         ));
     }
 
@@ -61,19 +56,33 @@ class PatientController extends Controller
     {
         $validated = $request->validate([
             'medical_record_number' => [
-                'required',
-                'string',
-                'max:255',
+                'required', 'string', 'max:255',
                 Rule::unique('patients', 'medical_record_number'),
             ],
             'name' => 'required|string|max:255',
             'gender' => 'required|in:L,P',
-            'birth_date' => 'required|date',
+            'birth_date' => 'required|date|before_or_equal:today',
             'address' => 'nullable|string',
             'phone' => 'nullable|string|max:20',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        Patient::create($validated);
+        $photoPath = null;
+
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('patients', 'public');
+        }
+
+        try {
+            $validated['photo'] = $photoPath;
+            Patient::create($validated);
+        } catch (\Throwable $exception) {
+            if ($photoPath) {
+                Storage::disk('public')->delete($photoPath);
+            }
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('pasien.index')
@@ -94,20 +103,40 @@ class PatientController extends Controller
     {
         $validated = $request->validate([
             'medical_record_number' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('patients', 'medical_record_number')
-                    ->ignore($pasien->id),
+                'required', 'string', 'max:255',
+                Rule::unique('patients', 'medical_record_number')->ignore($pasien->id),
             ],
             'name' => 'required|string|max:255',
             'gender' => 'required|in:L,P',
-            'birth_date' => 'required|date',
+            'birth_date' => 'required|date|before_or_equal:today',
             'address' => 'nullable|string',
             'phone' => 'nullable|string|max:20',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $pasien->update($validated);
+        $oldPhoto = $pasien->photo;
+        $newPhoto = null;
+
+        if ($request->hasFile('photo')) {
+            $newPhoto = $request->file('photo')->store('patients', 'public');
+            $validated['photo'] = $newPhoto;
+        } else {
+            unset($validated['photo']);
+        }
+
+        try {
+            $pasien->update($validated);
+        } catch (\Throwable $exception) {
+            if ($newPhoto) {
+                Storage::disk('public')->delete($newPhoto);
+            }
+
+            throw $exception;
+        }
+
+        if ($newPhoto && $oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
 
         return redirect()
             ->route('pasien.index')
@@ -122,9 +151,11 @@ class PatientController extends Controller
                 ->with('error', 'Pasien tidak dapat dihapus karena memiliki data pendaftaran.');
         }
 
+        $photo = $pasien->photo;
+
         try {
             $pasien->delete();
-        } catch (\Illuminate\Database\QueryException $exception) {
+        } catch (QueryException $exception) {
             if ((string) $exception->getCode() !== '23000') {
                 throw $exception;
             }
@@ -132,6 +163,10 @@ class PatientController extends Controller
             return redirect()
                 ->route('pasien.index')
                 ->with('error', 'Pasien tidak dapat dihapus karena masih digunakan oleh data lain.');
+        }
+
+        if ($photo) {
+            Storage::disk('public')->delete($photo);
         }
 
         return redirect()

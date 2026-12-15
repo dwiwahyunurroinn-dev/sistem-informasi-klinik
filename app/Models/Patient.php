@@ -14,7 +14,15 @@ class Patient extends Model
         'birth_date',
         'address',
         'phone',
+        'photo',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'birth_date' => 'date',
+        ];
+    }
 
     public function registrations(): HasMany
     {

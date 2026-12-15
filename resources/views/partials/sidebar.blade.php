@@ -39,6 +39,16 @@
                     </li>
                 @endif
 
+                @if (in_array(auth()->user()->role, ['admin', 'registration']))
+                    <li class="nav-item">
+                        <a href="{{ route('laporan.index') }}"
+                           class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-file-earmark-bar-graph" aria-hidden="true"></i>
+                            <p>Laporan</p>
+                        </a>
+                    </li>
+                @endif
+
                 @if (auth()->user()->role === 'admin')
                     <li class="nav-item">
                         <a href="{{ route('dokter.index') }}"
@@ -63,6 +73,16 @@
                            class="nav-link {{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
                             <i class="nav-icon bi bi-calendar-week" aria-hidden="true"></i>
                             <p>Jadwal Dokter</p>
+                        </a>
+                    </li>
+                @endif
+
+                @if (in_array(auth()->user()->role, ['admin', 'registration']))
+                    <li class="nav-item">
+                        <a href="{{ route('laporan.pendaftaran.index') }}"
+                           class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-file-earmark-bar-graph" aria-hidden="true"></i>
+                            <p>Laporan Pendaftaran</p>
                         </a>
                     </li>
                 @endif

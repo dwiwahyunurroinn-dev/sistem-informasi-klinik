@@ -5,7 +5,7 @@
 @section('content')
     <h1>Edit Pasien</h1>
 
-    <form action="{{ route('pasien.update', $pasien->id) }}" method="POST">
+    <form action="{{ route('pasien.update', $pasien->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
